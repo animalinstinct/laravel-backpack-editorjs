@@ -108,6 +108,10 @@ The Image tool's "paste a link" action posts to `POST /editorjs/uploadUrl` (admi
 
 ## Changelog
 
+### 0.6.1
+
+- Image upload by URL sends a browser-compatible `User-Agent`; hosts such as Wikimedia answered the default Guzzle agent with HTTP 403.
+
 ### 0.6.0
 
 - Editor.js fields fall back to `app.fallback_locale` when the current locale has no translation, instead of failing or printing raw JSON.
