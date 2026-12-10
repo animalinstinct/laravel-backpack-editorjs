@@ -20,6 +20,8 @@ class EditorJsImageUploadService implements EditorJsImageUploadServiceContract
 
     public const URL_CONNECT_TIMEOUT = 5;
 
+    public const URL_USER_AGENT = 'Mozilla/5.0 (compatible; LaravelBackpackEditorJs/0.6; +https://github.com/animalinstinct/laravel-backpack-editorjs)';
+
     /**
      * @param  \Illuminate\Http\UploadedFile  $file
      * @return string
@@ -75,6 +77,7 @@ class EditorJsImageUploadService implements EditorJsImageUploadServiceContract
 
         try {
             $response = Http::withoutRedirecting()
+                ->withHeaders(['User-Agent' => self::URL_USER_AGENT])
                 ->timeout(self::URL_TIMEOUT)
                 ->withOptions([
                     'connect_timeout' => self::URL_CONNECT_TIMEOUT,
