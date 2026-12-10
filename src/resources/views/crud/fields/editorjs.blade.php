@@ -20,7 +20,7 @@
         @push('crud_fields_styles') 
         @endpush
         @push('crud_fields_scripts') 
-          <script src="{{ asset('packages/editorjs/editor.js') }}"></script>
+          <script src="{{ route('editorjs.script', ['v' => filemtime(\AnimalInstinct\LaravelBackpackEditorJs\app\Http\Controllers\EditorJsAssetController::SCRIPT_PATH)]) }}"></script>
         @endpush 
   @endif
   @csrf
@@ -44,7 +44,7 @@
           value = JSON.parse(fieldValue);
         }
 
-        const appUrl = '{{ config('app.url') }}';
+        const appUrl = '{{ url('/') }}';
 
 
         const editor = window.EditorJS({

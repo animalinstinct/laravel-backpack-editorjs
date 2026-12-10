@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'image_url_max_size' => env('EDITORJS_IMAGE_URL_MAX_SIZE'),
+
     'config'    => [
         'tools' => [
             'paragraph' => [
@@ -12,7 +14,7 @@ return [
             'header' => [
                 'text' => [
                     'type' => 'string',
-                    'allowedTags' => 'a[href],mark[class]',
+                    'allowedTags' => 'i,b,a[href],mark[class]',
                 ],
                 'level' => [1, 2, 3, 4, 5, 6],
             ],

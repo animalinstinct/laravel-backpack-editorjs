@@ -2,7 +2,7 @@
   "name": "animalinstinct/laravel-backpack-editorjs",
   "description": "EditorJS field for the Laravel Backpack",
   "license": "MIT",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "authors": [
     {
       "name": "Aleksandr Makarov",
@@ -10,6 +10,9 @@
     }
   ],
   "require": {
+    "php": "^7.4|^8.0",
+    "illuminate/support": "^7.0|^8.0|^9.0|^10.0|^11.0|^12.0",
+    "backpack/crud": "^4.1|^5.0|^6.0",
     "codex-team/editor.js": "v2.0.7"
   },
   "autoload": {
