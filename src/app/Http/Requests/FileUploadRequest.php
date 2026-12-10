@@ -2,6 +2,7 @@
 
 namespace AnimalInstinct\LaravelBackpackEditorJs\app\Http\Requests;
 
+use AnimalInstinct\LaravelBackpackEditorJs\app\Services\EditorJsImageUploadService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FileUploadRequest extends FormRequest
@@ -19,7 +20,7 @@ class FileUploadRequest extends FormRequest
     public function rules()
     {
         return [
-            'image' => 'required|mimes:jpg,png,jpeg,gif,svg,webp',
+            'image' => 'required|mimes:' . EditorJsImageUploadService::IMAGE_MIMES,
         ];
     }
 
@@ -32,7 +33,7 @@ class FileUploadRequest extends FormRequest
     {
         return [
             'image.required' => 'The image field is required.',
-            'image.mimes' => 'The image must be a file of type: jpg, png, jpeg, gif, svg, webp.',
+            'image.mimes' => 'The image must be a file of type: jpg, jpeg, png, gif, webp.',
         ];
     }
 }

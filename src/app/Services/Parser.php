@@ -3,6 +3,8 @@
 namespace AnimalInstinct\LaravelBackpackEditorJs\app\Services;
 
 use EditorJS\EditorJS;
+use EditorJS\EditorJSException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\View;
 
@@ -11,12 +13,12 @@ class Parser
     /**
      * Render the given editorjs data.
      *
-     * @param  string  $value JSON string from EditorJS
+     * @param  string|null  $value JSON string from EditorJS
      * @return string|null HTML output or null for invalid input
      */
-    public static function render(string $value)
+    public static function render(?string $value)
     {
-        if (!self::isValidJson($value)) {
+        if ($value === null || !self::isValidJson($value)) {
             return $value;
         }
 
@@ -24,7 +26,7 @@ class Parser
         $data = self::extractTranslatedData($decodedValue);
 
         if (self::hasBlocks($data)) {
-            return self::renderBlocks($data);
+            return self::renderBlocks(is_array($data) ? json_encode($data) : $data);
         }
 
         return $data;
@@ -33,44 +35,45 @@ class Parser
     /**
      * Extract translated content based on current locale.
      *
-     * @param  array  $decodedValue
-     * @return array|mixed
+     * @param  mixed  $decodedValue
+     * @return mixed
      */
     private static function extractTranslatedData($decodedValue)
     {
-
-        if (!is_array($decodedValue)) {
+        if (!is_array($decodedValue) || isset($decodedValue['blocks'])) {
             return $decodedValue;
         }
 
-        $languageKey = app()->getLocale() ?? 'en';
-        $translation = $decodedValue[$languageKey] ?? null;
-
-        if (!isset($translation)) {
-            $data = json_encode($decodedValue);
-            if ($data === false) {
-                throw new \Exception('JSON encoding error: ' . json_last_error_msg());
+        foreach ([app()->getLocale(), config('app.fallback_locale')] as $locale) {
+            if ($locale !== null && isset($decodedValue[$locale]) && $decodedValue[$locale] !== '') {
+                return $decodedValue[$locale];
             }
-        } else {
-            $data = $translation;
         }
 
-        return $data;
+        return '';
     }
 
     /**
      * Render blocks from EditorJS data.
      *
-     * @param  array  $data
+     * @param  string  $data
      * @return string
      */
     private static function renderBlocks($data)
     {
         $configJson = json_encode(config('laravel-backpack-editorjs.config') ?: []);
-        $editor = new EditorJS($data, $configJson);
+
+        try {
+            $blocks = (new EditorJS($data, $configJson))->getBlocks();
+        } catch (EditorJSException $e) {
+            Log::warning('Editor.js content rejected: ' . $e->getMessage());
+
+            return '';
+        }
+
         $renderedBlocks = [];
 
-        foreach ($editor->getBlocks() as $block) {
+        foreach ($blocks as $block) {
             $viewName = "laravel-backpack-editorjs::blocks." . Str::snake($block['type'], '-');
 
             if (!View::exists($viewName)) {

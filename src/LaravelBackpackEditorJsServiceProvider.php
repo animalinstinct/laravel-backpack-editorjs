@@ -2,6 +2,7 @@
 
 namespace AnimalInstinct\LaravelBackpackEditorJs;
 
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class LaravelBackpackEditorJsServiceProvider extends ServiceProvider
@@ -12,11 +13,15 @@ class LaravelBackpackEditorJsServiceProvider extends ServiceProvider
 
         $this->loadRoutes();
         $this->loadViewsFrom(__DIR__ . '/resources/views', 'laravel-backpack-editorjs');
+        $this->app->booted(function () {
+            View::addNamespace('crud', __DIR__ . '/resources/views/crud');
+        });
         $this->publishFiles();
     }
 
     public function register()
     {
+        $this->mergeConfigFrom(__DIR__ . '/config/laravel-backpack-editorjs.php', 'laravel-backpack-editorjs');
         $this->commands($this->commands);
     }
 
@@ -27,12 +32,10 @@ class LaravelBackpackEditorJsServiceProvider extends ServiceProvider
     public function publishFiles()
     {
         $views = [__DIR__ . '/resources/views/crud' => resource_path('views/vendor/backpack/crud')];
-        $js = [__DIR__ . '/resources/assets/js' => public_path('packages/editorjs')];
         $config = [__DIR__ . '/config/laravel-backpack-editorjs.php' => config_path('laravel-backpack-editorjs.php')];
 
-        $this->publishes($views, 'views');
-        $this->publishes($js, 'js');
-        $this->publishes($config, 'config');
+        $this->publishes($views, 'editorjs-views');
+        $this->publishes($config, 'editorjs-config');
     }
 
     public function loadRoutes()

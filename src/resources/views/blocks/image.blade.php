@@ -17,10 +17,10 @@ if ($data['withBackground']) {
 @endphp
 
 <figure class="image {{ $classes }}">
-    <img src="{{ $data['file']['url'] }}" alt="{{ $data['caption'] ?: '' }}" style="{{ $styles }}">
+    <img src="{{ $data['file']['url'] }}" alt="{{ strip_tags($data['caption'] ?? '') }}" style="{{ $styles }}">
     @if (!empty($data['caption']))
     <footer class="image-caption">
-        {{ $data['caption'] }}
+        {!! $data['caption'] !!}
     </footer>
     @endif
 </figure>
